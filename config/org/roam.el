@@ -90,6 +90,16 @@ tasks."
 
 (add-hook 'before-save-hook 'ads/org-update-agenda-tag)
 
+(defun ads/org-refile-save-new-agenda-file ()
+  "Save a refile target that is not yet an agenda file, so it gets tagged."
+  (when (and buffer-file-name
+             (org-roam-file-p buffer-file-name)
+             (not (member (file-truename buffer-file-name)
+                          (mapcar #'file-truename (ads/org-roam-agenda-files)))))
+    (save-buffer)))
+
+(add-hook 'org-after-refile-insert-hook 'ads/org-refile-save-new-agenda-file)
+
 (defun ads/org-roam-agenda-files ()
   "return a list of files containing the :agenda: tag"
   (seq-uniq
