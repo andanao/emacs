@@ -491,6 +491,34 @@ The same command as SPC o X, which the work config points at its own.")
     (org-timegrid-week (+ (org-timegrid--calendar-state-week-start org-timegrid--state)
                           (/ org-timegrid-days 2)))))
 
+(defun ads/org-timegrid--call-at-heading (command)
+  "Run COMMAND interactively on the Org heading behind the block at the cursor."
+  (let* ((block (org-timegrid--block-at-cursor))
+         (event (and block (org-timegrid-block-event block)))
+         (marker (and event
+                      (plist-get (org-timegrid-event-source event) :marker))))
+    (unless (and (markerp marker) (marker-buffer marker))
+      (user-error "No Org heading under the cursor"))
+    (with-current-buffer (marker-buffer marker)
+      (org-with-wide-buffer
+       (goto-char marker)
+       (org-back-to-heading t)
+       (call-interactively command))
+      (org-timegrid-org--note-edit))
+    (setq-local org-timegrid--stale t)
+    (org-timegrid-week (+ (org-timegrid--calendar-state-week-start org-timegrid--state)
+                          (/ org-timegrid-days 2)))))
+
+(defun ads/org-timegrid-refile-entry ()
+  "Refile the Org heading behind the block at the cursor."
+  (interactive)
+  (ads/org-timegrid--call-at-heading #'org-refile))
+
+(defun ads/org-timegrid-set-tags ()
+  "Set the tags on the Org heading behind the block at the cursor."
+  (interactive)
+  (ads/org-timegrid--call-at-heading #'org-set-tags-command))
+
 (defun ads/org-timegrid-delete-entry ()
   "Delete the Org heading behind the block at the cursor.
 The package's D only removes the timestamp, which leaves the task behind in
@@ -797,6 +825,8 @@ unbound and the package's own page-down wins."
    "A" 'ads/org-timegrid-archive-entry
    "o" 'org-timegrid-create-at-cursor
    "a" 'ads/org-timegrid-schedule-task
+   "r" 'ads/org-timegrid-refile-entry
+   "T" 'ads/org-timegrid-set-tags
    "RET" 'ads/org-timegrid-visit
    "=" 'ads/org-timegrid-widen-hours
    "-" 'ads/org-timegrid-narrow-hours
