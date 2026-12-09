@@ -240,6 +240,19 @@ tasks."
       (rename-file attach-dir attach-dir-new t))))
 (advice-add 'org-archive-subtree :before 'org-archive-with-attachments)
 
+(defun ads/org-archive-create-daily (&rest _)
+  "Create the daily archived into, with its ID and title, if it does not exist yet."
+  (when-let* ((loc (or (org-entry-get nil "ARCHIVE" 'inherit) org-archive-location))
+              (file (expand-file-name (car (split-string loc "::"))))
+              ((string-prefix-p (expand-file-name org-roam-dailies-directory org-roam-directory)
+                                file))
+              ((not (or (file-exists-p file) (find-buffer-visiting file)))))
+    (with-temp-file file
+      (insert ":PROPERTIES:\n:ID:       " (org-id-new) "\n:END:\n"
+              "#+title: " (file-name-base file) "\n"))
+    (org-roam-db-update-file file)))
+(advice-add 'org-archive-subtree :before #'ads/org-archive-create-daily)
+
 (defun ads/org-archive-strip-leading-blank-line (&rest _)
   "Delete blank lines at the top of the file just archived into."
   (when-let* ((loc (or (org-entry-get nil "ARCHIVE" 'inherit) org-archive-location))
