@@ -44,7 +44,7 @@
   - [ ] [[https:gmail.com][gmail]]
 - [ ] Clean Apartment
 - [ ] Auto review: merge or delete the auto/ branches in emacs and konfig
-- [ ] Packages: =nix flake update= in emacs, rebuild, commit =flake.lock=
+- [ ] Packages: =nix flake update emacs-overlay= in emacs (new packages, same nixpkgs and Emacs), rebuild, commit =flake.lock=
 - [ ] Week agenda
 
 #+begin_src emacs-lisp
