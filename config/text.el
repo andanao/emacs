@@ -344,8 +344,26 @@ the text has to be pasted separately."
                     (string-trim (buffer-string)))))
     (message "Copied %d image files" (length files))))
 
+(defun ads/yank-buffer-filename (&optional arg)
+  "Copy the current buffer's file name to the kill ring.
+No prefix: full path.  \\[universal-argument]: name only.
+\\[universal-argument] \\[universal-argument]: path relative to the project root."
+  (interactive "p")
+  (let* ((path (or buffer-file-name
+                   (and (derived-mode-p 'dired-mode) default-directory)
+                   (user-error "Buffer has no file")))
+         (text (pcase arg
+                 (4 (file-name-nondirectory (directory-file-name path)))
+                 (16 (if-let* ((proj (project-current)))
+                         (file-relative-name path (project-root proj))
+                       path))
+                 (_ path))))
+    (kill-new text)
+    (message "Copied: %s" text)))
+
 (ads/leader-keys
   "oy" '(:ignore t :wk "yank as")
+  "oyb" '(ads/yank-buffer-filename :wk "buffer filename")
   "oyf" 'ads/yank-region-images-as-files
   "oym" 'ads/yank-region-as-markdown
   "oyp" 'ads/yank-region-as-plaintext
