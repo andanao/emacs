@@ -37,28 +37,29 @@
   (org-mode . variable-pitch-mode))
 
 (setq org-tag-alist
-   '(("article" . ?r)
-     ("book" . ?b)
-     ("private" . ?P)
-     ("thoughts" . ?t)
-     ("public" . ?u)
-     ;; Projects
-     ("project" . ?p)   ; Generic/idea stage
-     ("project_a" . ?a) ; Active
-     ("project_h" . ?h) ; Hold
-     ("project_c" . ?c) ; Complete
-     ))
+      '(("article" . ?r)
+        ("book" . ?b)
+        ("private" . ?P)
+        ("thoughts" . ?t)
+        ("public" . ?u)
+        ;; Projects
+        ("project" . ?p)   ; Generic/idea stage
+        ("project_a" . ?a) ; Active
+        ("project_h" . ?h) ; Hold
+        ("project_c" . ?c) ; Complete
+        ))
 
 (add-to-list 'org-todo-keywords
-'(sequence
-  "TIX(i)"  ;; Ticketed but not started
-  "DEV(e!)" ;; I'm writing code
-  "REV(v!)" ;; Someone else is reviewing code
-  "|"
-  "DONE(d!)" ;; Victory
-  "CANC(k!)" ;; Doesn't matter anymore
-  "DELE(L!)" ;; Delegated out to someone
-  ) t )
+             '(sequence
+               "TIX(i)"  ;; Ticketed but not started
+               "DEV(e!)" ;; I'm writing code
+               "REV(v!)" ;; Someone else is reviewing code
+               "|"
+               "DONE(d!)" ;; Victory
+               "CANC(k!)" ;; Doesn't matter anymore
+               "SKIP(P!)" ;; Opting out ot if
+               "DELE(L!)" ;; Delegated out to someone
+               ) t )
 
 (general-define-key
  :states '(normal) :keymaps 'org-mode-map
@@ -76,7 +77,7 @@
   (interactive)
   (if (eq system-type 'windows-nt)
       (find-file (concat "c:/users/" user-login-name "/scratch.org"))
-      (find-file "~/scratch.org")))
+    (find-file "~/scratch.org")))
 
 (ads/leader-keys
   "oM" 'org-mode
