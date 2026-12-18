@@ -726,6 +726,38 @@ Only the vertical scale: text and the label column keep their zoom.  A
 
 (advice-add 'org-timegrid-refresh :before #'ads/org-timegrid-fit-day)
 
+;; The package floors its canvas at 560px (`(max 560 (org-timegrid--window-width))'
+;; in three renderers), so in a 30-column window the image is twice the window
+;; and the right-hand lane of every overlapping pair is clipped off.  The floor
+;; is inline, not a variable, so the day buffer gets it by rewriting the three
+;; defuns from source.
+(defun ads/org-timegrid--canvas-width ()
+  "Return the canvas width: the window's own in the day buffer, else at least 560."
+  (if (equal (buffer-name) ads/org-timegrid-day-buffer-name)
+      (org-timegrid--window-width)
+    (max 560 (org-timegrid--window-width))))
+
+(defun ads/org-timegrid-unfloor-canvas ()
+  "Redefine the renderers that floor the canvas at 560px to use the window width.
+Signals when a form no longer matches, so a package update that moves the
+floor is noticed instead of silently clipping the day column again."
+  (dolist (fn '(org-timegrid--svg org-timegrid--header
+                org-timegrid--cursor-rectangle))
+    (let* ((where (find-function-noselect fn t))
+           (form (with-current-buffer (car where)
+                   (goto-char (cdr where))
+                   (read (current-buffer))))
+           (new (cl-subst '(ads/org-timegrid--canvas-width)
+                          '(max 560 (org-timegrid--window-width))
+                          form :test #'equal)))
+      (when (equal new form)
+        (user-error "org-timegrid: no 560px floor found in %s" fn))
+      (eval new t)
+      (byte-compile fn))))
+
+(with-eval-after-load 'org-timegrid
+  (ads/org-timegrid-unfloor-canvas))
+
 (defun ads/org-timegrid-toggle-day ()
   "Show today's calendar pinned to the right edge, or hide it."
   (interactive)
